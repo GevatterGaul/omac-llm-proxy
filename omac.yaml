@@ -1,0 +1,86 @@
+name: omac-llm-proxy
+type: skill
+version: 0.3.0
+description: "Transparent proxy for OpenAI-compatible LLM endpoints: an out-of-sandbox sidecar holds the bearer tokens of up to four routes and swaps in the token of whichever route the request path selects."
+author: tngtech
+dependencies: []
+
+sidecar:
+  command: ["scripts/omac-llm-proxy"]
+  mount: llm
+
+  secrets:
+    - name: LLM_ROUTE_1_TOKEN
+      description: "Route 1 bearer key (keychain). Leave all three route fields empty to skip."
+      required: false
+    - name: LLM_ROUTE_2_TOKEN
+      description: "Route 2 bearer key (keychain). Leave all three route fields empty to skip."
+      required: false
+    - name: LLM_ROUTE_3_TOKEN
+      description: "Route 3 bearer key (keychain). Leave all three route fields empty to skip."
+      required: false
+    - name: LLM_ROUTE_4_TOKEN
+      description: "Route 4 bearer key (keychain). Leave all three route fields empty to skip."
+      required: false
+
+  config:
+    - name: LLM_ROUTE_1_NAME
+      type: string
+      required: false
+      description: "Route 1 prefix, e.g. openai or openai/v2. Longest matching prefix wins."
+      pattern: "^[a-z0-9][a-z0-9-]{0,31}(/[a-z0-9][a-z0-9-]{0,31}){0,3}$"
+    - name: LLM_ROUTE_1_BASE_URL
+      type: string
+      required: false
+      description: "Route 1 HTTPS API root, e.g. https://api.openai.com/v1. HTTP only on loopback. No query or fragment."
+      pattern: "^https?://"
+    - name: LLM_ROUTE_2_NAME
+      type: string
+      required: false
+      description: "Route 2 prefix, e.g. openai or openai/v2. Longest matching prefix wins."
+      pattern: "^[a-z0-9][a-z0-9-]{0,31}(/[a-z0-9][a-z0-9-]{0,31}){0,3}$"
+    - name: LLM_ROUTE_2_BASE_URL
+      type: string
+      required: false
+      description: "Route 2 HTTPS API root, e.g. https://api.openai.com/v1. HTTP only on loopback. No query or fragment."
+      pattern: "^https?://"
+    - name: LLM_ROUTE_3_NAME
+      type: string
+      required: false
+      description: "Route 3 prefix, e.g. openai or openai/v2. Longest matching prefix wins."
+      pattern: "^[a-z0-9][a-z0-9-]{0,31}(/[a-z0-9][a-z0-9-]{0,31}){0,3}$"
+    - name: LLM_ROUTE_3_BASE_URL
+      type: string
+      required: false
+      description: "Route 3 HTTPS API root, e.g. https://api.openai.com/v1. HTTP only on loopback. No query or fragment."
+      pattern: "^https?://"
+    - name: LLM_ROUTE_4_NAME
+      type: string
+      required: false
+      description: "Route 4 prefix, e.g. openai or openai/v2. Longest matching prefix wins."
+      pattern: "^[a-z0-9][a-z0-9-]{0,31}(/[a-z0-9][a-z0-9-]{0,31}){0,3}$"
+    - name: LLM_ROUTE_4_BASE_URL
+      type: string
+      required: false
+      description: "Route 4 HTTPS API root, e.g. https://api.openai.com/v1. HTTP only on loopback. No query or fragment."
+      pattern: "^https?://"
+    - name: LLM_TIMEOUT_MS
+      type: int
+      description: "Milliseconds to send the request and receive provider headers. The omac facade has its own 30 second header timeout."
+      default: "300000"
+    - name: LLM_MAX_CONCURRENT
+      type: int
+      description: "Maximum active provider requests, including open streams (1 to 1024)."
+      default: "32"
+
+  health:
+    path: /status
+    initial_delay_ms: 100
+    timeout_ms: 4000
+    interval_ms: 200
+
+  install_scripts:
+    macos: install/install.macos.sh
+    linux: install/install.linux.sh
+
+  protocols: ["http"]
